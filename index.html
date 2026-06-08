@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPAM PANEL - Premium Control System</title>
+    <style>
+        /* মূল থিম ও ব্যাকগ্রাউন্ড */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 15px;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* মোবাইল ফ্রেন্ডলি মেইন কার্ড ডিজাইন */
+        .card { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px 22px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1); 
+            width: 92%; 
+            max-width: 400px; 
+            text-align: center; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dashboard-card { 
+            max-width: 420px; 
+            width: 92%;
+        }
+        
+        /* SPAM PANEL অ্যানিমেটেড টাইটেল */
+        .panel-title {
+            font-size: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(270deg, #38bdf8, #f43f5e, #38bdf8);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 4s linear infinite;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        h2 { margin-bottom: 8px; color: #fff; font-size: 22px; font-weight: 700; }
+        p { color: #94a3b8; font-size: 13px; margin-bottom: 22px; line-height: 1.5; }
+        label { font-weight: 600; color: #cbd5e1; font-size: 13px; display: block; margin-top: 15px; text-align: left; }
+        
+        /* পাসওয়ার্ড বক্স ও চোখ অপশনের কন্টেইনার */
+        .password-container {
+            position: relative;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"] { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 0; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            font-size: 15px; 
+            background: rgba(15, 23, 42, 0.6);
+            color: #fff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        
+        /* পাসওয়ার্ড ইনপুটের ডানপাশে স্পেস রাখা চোখের জন্য */
+        .password-container input {
+            padding-right: 46px;
+        }
+
+        input:focus { 
+            border-color: #38bdf8; 
+            outline: none; 
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+            transform: scale(1.01);
+        }
+        
+        /* চোখ (Eye Icon) ডিজাইন */
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            user-select: none;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+        .toggle-password:hover { color: #38bdf8; }
+
+        /* প্রিমিয়াম বাটন ও মাইক্রো-ইন্টারঅ্যাকশন */
+        button { 
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); 
+            color: white; 
+            border: none; 
+            width: 100%; 
+            padding: 14px; 
+            font-size: 15px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            margin-top: 12px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        button:active { transform: scale(0.97); opacity: 0.9; }
+        
+        button.danger { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); }
+        button.success { background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%); margin-top: 0; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); }
+        button.biometric-btn { background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%); box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3); }
+        button.action-btn { width: auto; padding: 6px 12px; font-size: 12px; margin: 4px 2px; display: inline-block; border-radius: 8px; }
+        
+        /* অন অফ বাটন লেআউট */
+        .control-buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-on { background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%); margin-top: 0; font-size: 16px; padding: 14px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); }
+        .btn-off { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%); margin-top: 0; font-size: 16px; padding: 14px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); }
+
+        /* লোডিং স্পিনার অ্যানিমেশন */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        /* মেসেজ ও টেক্সট স্টাইল */
+        .msg { margin-top: 15px; font-size: 13px; font-weight: bold; min-height: 20px; text-align: center; }
+        .error { color: #f87171; animation: shake 0.4s ease-in-out; }
+        .success-text { color: #4ade80; }
+        .hidden { display: none !important; }
+        
+        /* টেবিল কন্টেইনার */
+        .table-container { overflow-x: auto; margin-top: 20px; background: rgba(15, 23, 42, 0.4); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        th, td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 12px; }
+        th { background-color: rgba(15, 23, 42, 0.8); color: #94a3b8; font-weight: 600; }
+        tr:hover { background-color: rgba(255, 255, 255, 0.02); }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: bold; display: inline-block; }
+        .badge-unused { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
+        .badge-locked { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+        
+        /* ================= অ্যানিমেশন ইফেক্টস ================= */
+        
+        @keyframes textShine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .anim-slide-up {
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .anim-pop-in {
+            animation: 3dPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes 3dPop {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginPage" class="card anim-slide-up">
+    <div class="panel-title">SPAM PANEL</div>
+    <p>আপনার জন্য নির্ধারিত অ্যাক্সেস পাসওয়ার্ডটি দিন</p>
+    
+    <div class="password-container">
+        <input type="password" id="accessPassword" placeholder="পাসওয়ার্ড লিখুন...">
+        <span class="toggle-password" onclick="togglePasswordVisibility()">👁️</span>
+    </div>
+    
+    <button id="loginBtn" onclick="handleLogin()">
+        <span id="spinner" class="spinner"></span>
+        <span id="btnText">লগইন করুন</span>
+    </button>
+
+    <button id="fingerprintLoginBtn" class="biometric-btn" onclick="loginWithFingerprint()">
+        <span>👆</span> Fingerprint দিয়ে লগইন করুন
+    </button>
+    
+    <div id="loginMsg" class="msg"></div>
+</div>
+
+<div id="userPanel" class="card dashboard-card hidden">
+    <h2 style="text-align: left; font-size: 20px;">User Control Panel</h2>
+    <p style="text-align: left;">আপনার UID এবং সেকেন্ড দিয়ে অন/অফ বাটন কনট্রোল করুন</p>
+    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
+
+    <button class="biometric-btn" style="margin-bottom: 15px; padding: 10px;" onclick="registerFingerprint()">
+        ⚙️ এই ডিভাইসে Fingerprint লক সেট করুন
+    </button>
+
+    <label for="userUID">UID লিখুন:</label>
+    <input type="number" id="userUID" placeholder="ইউজারের নিজস্ব UID দিন...">
+
+    <label for="userTime">সেকেন্ড (Time) লিখুন:</label>
+    <input type="number" id="userTime" placeholder="যেমন: 30" value="30">
+
+    <div class="control-buttons">
+        <button class="btn-on" onclick="triggerServer('ON')">ON (চালু করুন)</button>
+        <button class="btn-off" onclick="triggerServer('OFF')">OFF (বন্ধ করুন)</button>
+    </div>
+
+    <div id="serverStatusMsg" class="msg"></div>
+    <br>
+    <button class="danger" onclick="location.reload()">লগআউট করুন</button>
+</div>
+
+<div id="ownerDashboard" class="card dashboard-card hidden">
+    <h2 style="text-align: left; font-size: 20px;">Owner Control Panel</h2>
+    <p style="text-align: left;">এখান থেকে সব পাসওয়ার্ড মডিফাই, রিসেট এবং কন্ট্রোল করতে পারবেন</p>
+    <hr style="margin-bottom: 15px; border: 0; border-top: 1px solid rgba(255,255,255,0.08);">
+    
+    <div style="text-align: left; background: rgba(15, 23, 42, 0.3); padding: 15px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05);">
+        <h3 style="font-size: 14px; color: #cbd5e1;">নতুন ইউজার পাসওয়ার্ড তৈরি করুন</h3>
+        <input type="text" id="newCustomPass" placeholder="যেমন: user_pass_550" style="margin-bottom: 5px;">
+        <button class="success" onclick="createNewPassword()">পাসওয়ার্ড অ্যাড করুন</button>
+    </div>
+
+    <h3 style="text-align: left; margin-top: 20px; font-size: 15px; color: #fff;">সক্রিয় পাসওয়ার্ড লিস্ট:</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>পাসওয়ার্ড</th>
+                    <th>স্ট্যাটাস</th>
+                    <th>অ্যাকশন</th>
+                </tr>
+            </thead>
+            <tbody id="passwordTableBody">
+            </tbody>
+        </table>
+    </div>
+    <br>
+    <button class="danger" onclick="location.reload()">ড্যাশবোর্ড লগআউট</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-analytics.js"></script>
+
+<script>
+    // ফায়ারবেস কনফিগারেশন
+    const firebaseConfig = {
+        apiKey: "AIzaSyAB1JoO5LYP4kp3ysyuDP6rpWAEfI7mC6g",
+        authDomain: "rifat-d4891.firebaseapp.com",
+        databaseURL: "https://rifat-d4891-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "rifat-d4891",
+        storageBucket: "rifat-d4891.firebasestorage.app",
+        messagingSenderId: "458579235637",
+        appId: "1:458579235637:web:ab86528f13ebcf71ae327c",
+        measurementId: "G-KX1H5Q3YRG"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    firebase.analytics(); 
+    const database = firebase.database();
+
+    // পাসওয়ার্ড শো/হাইড করার ফাংশন
+    function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('accessPassword');
+        const toggleBtn = document.querySelector('.toggle-password');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleBtn.innerText = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            toggleBtn.innerText = '👁️';
+        }
+    }
+
+    function generateDeviceUUID() {
+        let uuid = localStorage.getItem('secure_web_uuid');
+        if (!uuid) {
+            const screenInfo = window.screen.width + "x" + window.screen.height;
+            const browserInfo = navigator.userAgent.replace(/\D+/g, '').substring(0, 6);
+            const randomBits = Math.random().toString(36).substring(2, 10);
+            uuid = "ID-" + screenInfo + "-" + browserInfo + "-" + randomBits;
+            localStorage.setItem('secure_web_uuid', uuid);
+        }
+        return uuid;
+    }
+
+    async function getUserIP() {
+        try {
+            let response = await fetch('https://api.ipify.org?format=json');
+            let data = await response.json();
+            return data.ip;
+        } catch (error) {
+            return "Unknown/Blocked";
+        }
+    }
+
+    // পাসওয়ার্ড দিয়ে সাধারণ লগইন
+    async function handleLogin() {
+        const password = document.getElementById('accessPassword').value.trim();
+        const msgDiv = document.getElementById('loginMsg');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+        
+        if (!password) {
+            msgDiv.className = "msg error";
+            msgDiv.innerText = "দয়া করে পাসওয়ার্ডটি প্রদান করুন!";
+            return;
+        }
+
+        msgDiv.className = "msg";
+        msgDiv.style.color = "#cbd5e1";
+        msgDiv.innerText = "";
+        spinner.style.display = "inline-block";
+        btnText.innerText = "যাচাই হচ্ছে...";
+
+        const ownerSnapshot = await database.ref('owner_settings/owner_password').once('value');
+        
+        setTimeout(async () => {
+            if (ownerSnapshot.exists() && ownerSnapshot.val() === password) {
+                resetLoginButton();
+                document.getElementById('loginPage').classList.add('hidden');
+                const ownerPanel = document.getElementById('ownerDashboard');
+                ownerPanel.classList.remove('hidden');
+                ownerPanel.classList.add('anim-pop-in');
+                loadOwnerDashboardData();
+                return;
+            }
+
+            const currentUUID = generateDeviceUUID();
+            const currentIP = await getUserIP();
+
+            database.ref('passwords/' + password).once('value').then((snapshot) => {
+                resetLoginButton();
+                if (snapshot.exists()) {
+                    const passData = snapshot.val();
+
+                    if (passData.status === "unused") {
+                        database.ref('passwords/' + password).set({
+                            status: "locked",
+                            device_uuid: currentUUID,
+                            user_ip: currentIP
+                        }).then(() => {
+                            msgDiv.className = "msg success-text";
+                            msgDiv.innerText = "লগইন সফল! পাসওয়ার্ডটি লক হয়ে গেল।";
+                            setTimeout(() => { showUserPanel(); }, 1000);
+                        });
+                    } 
+                    else if (passData.status === "locked" && passData.device_uuid === currentUUID) {
+                        showUserPanel();
+                    } 
+                    else {
+                        msgDiv.className = "msg error";
+                        msgDiv.innerText = "অ্যাক্সেস ডিনাইড! পাসওয়ার্ডটি অন্য ফোনে লক করা আছে।";
+                    }
+                } else {
+                    msgDiv.className = "msg error";
+                    msgDiv.innerText = "ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।";
+                }
+            });
+        }, 800);
+    }
+
+    function resetLoginButton() {
+        document.getElementById('spinner').style.display = "none";
+        document.getElementById('btnText').innerText = "লগইন করুন";
+    }
+
+    function showUserPanel() {
+        document.getElementById('loginPage').classList.add('hidden');
+        const userPanel = document.getElementById('userPanel');
+        userPanel.classList.remove('hidden');
+        userPanel.classList.add('anim-pop-in');
+    }
+
+    function triggerServer(action) {
+        const uid = document.getElementById('userUID').value.trim();
+        const time = document.getElementById('userTime').value.trim();
+        const statusMsg = document.getElementById('serverStatusMsg');
+
+        if (!uid) {
+            statusMsg.className = "msg error";
+            statusMsg.innerText = "দয়া করে প্রথমে UID লিখুন!";
+            return;
+        }
+
+        statusMsg.className = "msg";
+        statusMsg.style.color = "#38bdf8";
+        statusMsg.innerText = "প্রসেসিং হচ্ছে...";
+
+        let targetURL = "";
+
+        if (action === "ON") {
+            const duration = time ? time : "30"; 
+            targetURL = `http://194.233.70.231:6019/bd/max?uid=${uid}&time=${duration}`;
+        } else if (action === "OFF") {
+            targetURL = `http://194.233.70.231:6019/bd/max?uid=${uid}&action=stop`;
+        }
+
+        const imgTrigger = new Image();
+        imgTrigger.src = targetURL;
+
+        setTimeout(() => {
+            statusMsg.className = "msg success-text";
+            if (action === "ON") {
+                statusMsg.innerText = `🚀 সফলভাবে चालू (ON) হয়েছে! (UID: ${uid})`;
+            } else {
+                statusMsg.innerText = `🛑 সফলভাবে বন্ধ (OFF) করা হয়েছে! (UID: ${uid})`;
+            }
+        }, 100); 
+    }
+
+    function loadOwnerDashboardData() {
+        database.ref('passwords').on('value', (snapshot) => {
+            const tbody = document.getElementById('passwordTableBody');
+            tbody.innerHTML = "";
+            
+            if(!snapshot.exists()) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:20px;">কোনো পাসওয়ার্ড পাওয়া যায়নি।</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((childSnapshot) => {
+                const pass = childSnapshot.key;
+                const data = childSnapshot.val();
+                const statusBadge = data.status === 'locked' ? `<span class="badge badge-locked">LOCKED</span>` : `<span class="badge badge-unused">UNUSED</span>`;
+                
+                const row = `<tr>
+                    <td><strong>${pass}</strong></td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="action-btn" style="background:#0284c7;" onclick="resetDevice('${pass}')">Reset</button>
+                        <button class="action-btn danger" onclick="deletePassword('${pass}')">X</button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        });
+    }
+
+    function createNewPassword() {
+        const newPass = document.getElementById('newCustomPass').value.trim();
+        if (!newPass) {
+            alert("পাসওয়ার্ডের ঘরটি খালি রাখা যাবে না!");
+            return;
+        }
+
+        database.ref('passwords/' + newPass).set({
+            status: "unused",
+            device_uuid: "",
+            user_ip: ""
+        }).then(() => {
+            alert("নতুন পাসওয়ার্ড সফলভাবে যুক্ত হয়েছে!");
+            document.getElementById('newCustomPass').value = "";
+        });
+    }
+
+    function resetDevice(pass) {
+        if (confirm(`"${pass}" এর ডিভাইস লক রিসেট করতে চান?`)) {
+            database.ref('passwords/' + pass).set({
+                status: "unused",
+                device_uuid: "",
+                user_ip: ""
+            });
+        }
+    }
+
+    function deletePassword(pass) {
+        if (confirm(`"${pass}" পাসওয়ার্ডটি ডিলিট করতে চান?`)) {
+            database.ref('passwords/' + pass).remove();
+        }
+    }
+
+    /* =================== নতুন বায়োমেট্রিক (ফিঙ্গারপ্রিন্ট) ফাংশন সমূহ =================== */
